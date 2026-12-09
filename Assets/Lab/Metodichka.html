@@ -44,7 +44,7 @@
   .celebrate{display:none;background:var(--ok);border-radius:8px;padding:12px;text-align:center;font-weight:600;margin-top:12px}
   @media print{.bar,.copy,.reset{display:none}.code pre{background:#f2f3f7;color:#000}}
   .lvl{display:inline-block;padding:2px 10px;border-radius:12px;font-size:13px;font-weight:600;color:#fff;margin-right:6px}
-  .l1{background:#3BA55C}.l2{background:#E8A33D}.l3{background:#C8463B}
+  .l1{background:#3BA55C}.l2{background:#E8A33D}.l3{background:#C8463B}.l4{background:#5B5FD6}
 </style>
 </head>
 <body>
@@ -105,6 +105,7 @@
 <tr><td><span class="lvl l1">1</span></td><td>Инвентарь героя: <code>List&lt;Item&gt;</code></td><td><code>Assets/Lab/Level1/Inventory.cs</code></td><td>Если со списками ещё неуверенно</td></tr>
 <tr><td><span class="lvl l2">2</span></td><td>Система крафта: <code>Dictionary</code>, вложенные словари</td><td><code>Assets/Lab/Level2/CraftingSystem.cs</code></td><td>Если списки даются легко</td></tr>
 <tr><td><span class="lvl l3">3</span></td><td>Необычные движения через силы</td><td><code>Assets/Lab/Level3/Scripts/</code></td><td>Если уверенно пишете классы и хотите Unity</td></tr>
+<tr><td><span class="lvl l4">4</span></td><td>Наследование и интерфейсы: предметы, бой, враги в Unity</td><td><code>Assets/Lab/Level4/</code></td><td>Новая тема — для всех после теоретической пары</td></tr>
 </table>
 <div class="note"><b>Как работает проверка:</b> пишете метод → сохраняете файл (Ctrl+S) → ждёте, пока Unity перекомпилирует (крутится значок справа внизу) → «Проверить уровень». <b>✔</b> — верно, <b>✘</b> — ошибка (под ней подсказка), <b>…</b> — метод ещё не написан. Если в консоли красные ошибки компиляции — сначала исправьте их, иначе проверка не обновится.</div>
 
@@ -234,6 +235,52 @@ foreach (var pair in recipes["Меч"])
 </ul>
 <div class="done"><b>Сдать по уровню 3:</b> видео или GIF 20–30 секунд, где видно все сделанные станции (запись экрана Win+Alt+R), + ответы на вопросы экспериментов.</div>
 
+<h2 id="l4"><span class="lvl l4">4</span> Наследование и интерфейсы</h2>
+<div class="note">Нет папки <code>Assets/Lab/Level4</code>? Нажмите в окне «Лаборатория» <b>«Получить новые задания»</b> (если работаете через GitHub) или возьмите обновлённый проект у преподавателя.</div>
+<h3>Напоминание</h3>
+<table>
+<tr><th>Что</th><th>Код</th><th>Смысл</th></tr>
+<tr><td>Наследование</td><td><code>class Weapon : Item</code></td><td>Оружие <b>является</b> предметом: у него есть всё, что у Item, плюс своё</td></tr>
+<tr><td>Конструктор базового класса</td><td><code>: base(name, "оружие", weight, price)</code></td><td>Передаём общие данные «родителю»</td></tr>
+<tr><td>Разрешить переопределение</td><td><code>public virtual string Use(Hero hero)</code></td><td>В базовом классе: «наследники могут сделать по-своему»</td></tr>
+<tr><td>Переопределить</td><td><code>public override string Use(Hero hero)</code></td><td>В наследнике: своё поведение</td></tr>
+<tr><td>Вызвать версию родителя</td><td><code>base.OnHit(direction, force);</code></td><td>«Сделай как обычно, а потом ещё моё»</td></tr>
+<tr><td>Интерфейс</td><td><code>class Crate : IDamageable</code></td><td>Ящик <b>умеет</b> получать урон — обещает реализовать методы интерфейса</td></tr>
+<tr><td>Проверка типа</td><td><code>if (item is Weapon w) { w.Damage }</code></td><td>Если предмет — оружие, работаем с ним как с оружием</td></tr>
+</table>
+
+<h3>4.1 Предметы — <code>Level4/Code</code></h3>
+<p>Класс <code>Hero</code> готов — прочитайте его. У <code>Item</code> появился метод <code>virtual Use(Hero hero)</code>. Ваши классы <code>Weapon</code>, <code>Armor</code>, <code>Potion</code> наследуются от <code>Item</code> и переопределяют <code>Use</code>.</p>
+<ul class="steps">
+  <li><input type="checkbox" id="t41"><label class="t" for="t41"><b>Weapon.Use</b> — герой берёт оружие в руки (<code>hero.EquippedWeapon = this</code>), атака растёт.</label></li>
+  <li><input type="checkbox" id="t42"><label class="t" for="t42"><b>Armor.Use</b> — защита героя становится равной защите брони (не складывается).</label></li>
+  <li><input type="checkbox" id="t43"><label class="t" for="t43"><b>Potion.Use</b> — лечит героя через <code>hero.Heal</code>.</label></li>
+  <li><input type="checkbox" id="t44"><label class="t" for="t44"><b>ItemActions.UseAll</b> — использовать все предметы списка. Это и есть полиморфизм: один вызов <code>item.Use(hero)</code>, а работает по-разному.</label></li>
+  <li><input type="checkbox" id="t45"><label class="t" for="t45"><b>ItemActions.TotalDamage</b> — сумма урона всего оружия (подсказка: <code>is Weapon w</code>).</label></li>
+  <li><input type="checkbox" id="t46"><label class="t" for="t46"><b>БОНУС BestWeapon</b> — оружие с максимальным уроном или <code>null</code>.</label></li>
+</ul>
+
+<h3>4.2 Интерфейс IDamageable — <code>Level4/Code</code></h3>
+<p>Интерфейс <code>IDamageable</code> — «может получать урон». Его реализуют <code>Hero</code> (готов, посмотрите как), <code>Crate</code> и <code>Goblin</code>. Класс <code>Battle</code> бьёт любые <code>IDamageable</code>, не зная, кто перед ним.</p>
+<ul class="steps">
+  <li><input type="checkbox" id="t47"><label class="t" for="t47"><b>Crate</b> — <code>IsAlive</code> и <code>TakeDamage</code> (здоровье не ниже 0, отрицательный урон игнорируем).</label></li>
+  <li><input type="checkbox" id="t48"><label class="t" for="t48"><b>Goblin</b> — урон уменьшается бронёй, но минимум 1.</label></li>
+  <li><input type="checkbox" id="t49"><label class="t" for="t49"><b>Battle.Hit</b>, <b>Battle.HitAll</b>, <b>Battle.Alive</b>.</label></li>
+  <li><input type="checkbox" id="t410"><label class="t" for="t410"><b>БОНУС Battle.Weakest</b> — самая слабая живая цель.</label></li>
+  <li><input type="checkbox" id="t411"><label class="t" for="t411">«Проверить уровень 4» — все основные пункты зелёные.</label></li>
+</ul>
+
+<h3>4.3 Враги в Unity — <code>Level4/Unity</code></h3>
+<p>Нажмите <b>«Уровень 4: сцена с врагами»</b>, затем Play и тараньте врагов шаром. Базовый класс <code>Enemy</code> готов: при ударе вызывает <code>virtual OnHit</code>, при смерти — <code>virtual Die</code>. Сейчас все враги ведут себя одинаково — сделайте их разными через <code>override</code>.</p>
+<ul class="steps">
+  <li><input type="checkbox" id="t412"><label class="t" for="t412"><b>JumperEnemy</b> — отлетает и подпрыгивает (<code>base.OnHit</code> + импульс вверх).</label></li>
+  <li><input type="checkbox" id="t413"><label class="t" for="t413"><b>HeavyEnemy</b> — тяжёлый (масса в <code>Awake</code>) и почти не отлетает.</label></li>
+  <li><input type="checkbox" id="t414"><label class="t" for="t414"><b>FloatEnemy</b> — парит без гравитации, от удара закручивается, умирая — падает.</label></li>
+  <li><input type="checkbox" id="t415"><label class="t" for="t415"><b>БОНУС SplitterEnemy</b> — умирая, делится на две маленькие копии.</label></li>
+</ul>
+<p>Вопрос для размышления: почему в <code>HeavyEnemy.Awake</code> обязательно нужно вызвать <code>base.Awake()</code>? Что сломается, если его убрать?</p>
+<div class="done"><b>Сдать по уровню 4:</b> «Сдать на GitHub» (4.1–4.2 проверятся автоматически) + видео 20 секунд с разными врагами + ответ на вопрос про <code>base.Awake()</code>.</div>
+
 <h2 id="send">Сдача работы (5 мин)</h2>
 <h3>1. Отправьте результат из Unity</h3>
 <ul class="steps">
@@ -277,6 +324,12 @@ foreach (var pair in recipes["Меч"])
   <li><input type="checkbox" id="f35"><label class="t" for="f35">Магнит притягивает (E) и отталкивает (Q)</label></li>
   <li><input type="checkbox" id="f36"><label class="t" for="f36">Ответы на вопросы экспериментов записаны</label></li>
 </ul>
+<h3><span class="lvl l4">4</span> Уровень 4</h3>
+<ul class="steps">
+  <li><input type="checkbox" id="f51"><label class="t" for="f51">Все основные проверки уровня 4 зелёные (4.1–4.2)</label></li>
+  <li><input type="checkbox" id="f52"><label class="t" for="f52">Прыгун, тяжеловес и летун ведут себя по-разному</label></li>
+  <li><input type="checkbox" id="f53"><label class="t" for="f53">Ответ про base.Awake() записан</label></li>
+</ul>
 <h3>Сдача</h3>
 <ul class="steps">
   <li><input type="checkbox" id="f41"><label class="t" for="f41">В консоли Unity нет красных ошибок</label></li>
@@ -306,6 +359,7 @@ foreach (var pair in recipes["Меч"])
 <tr><td>Шар не двигается</td><td>Щёлкните мышью в окне Game, чтобы оно получило фокус клавиатуры</td></tr>
 <tr><td>Спутник улетает или падает на планету</td><td>Проверьте формулы: скорость <code>Mathf.Sqrt(G / r)</code>, сила <code>G / (r * r)</code>, режим <code>Acceleration</code>, <code>useGravity = false</code></td></tr>
 <tr><td>Дрон улетает в небо</td><td>Знак ошибки: <code>error = target − y</code>, а не наоборот</td></tr>
+<tr><td>Ошибка «The type or namespace name 'Hero' could not be found» в Item.cs</td><td>Задания уровня 4 пришли не полностью. Нажмите «Получить новые задания» ещё раз или позовите преподавателя</td></tr>
 <tr><td>Сломал сцену</td><td>«Уровень 3: создать / открыть сцену» → «Пересоздать». Ваши скрипты не пострадают</td></tr>
 </table>
 </div>

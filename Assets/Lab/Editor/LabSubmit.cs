@@ -16,7 +16,8 @@ public static class LabSubmit
     // Пункты уровня 3 — студент отмечает сам, преподаватель проверяет по видео
     public static readonly string[] Level3Items =
     {
-        "3.1 Батут", "3.2 Ветер", "3.3 Орбита", "3.4 Дрон", "3.5 Магнит", "3.6 Рывок (бонус)"
+        "3.1 Батут", "3.2 Ветер", "3.3 Орбита", "3.4 Дрон", "3.5 Магнит", "3.6 Рывок (бонус)",
+        "4.3.1 Прыгун", "4.3.2 Тяжеловес", "4.3.3 Летун", "4.3.4 Делитель (бонус)"
     };
 
     public static string StudentName
@@ -64,6 +65,7 @@ public static class LabSubmit
         Prop(sb, "sentAt", DateTime.Now.ToString("yyyy-MM-ddTHH:mm:sszzz")); sb.Append(",");
         Level(sb, "level1", l1); sb.Append(",");
         Level(sb, "level2", l2); sb.Append(",");
+        Level(sb, "level4", LabChecks4.Level4()); sb.Append(",");
 
         sb.Append("\"level3\":{\"items\":[");
         int l3done = 0;
@@ -83,6 +85,16 @@ public static class LabSubmit
         {
             sb.Append(",");
             Prop(sb, f + ".cs", ReadFile("Assets/Lab/Level3/Scripts/" + f + ".cs"));
+        }
+        foreach (var f in new[] { "Weapon", "Armor", "Potion", "ItemActions", "Crate", "Goblin", "Battle" })
+        {
+            sb.Append(",");
+            Prop(sb, f + ".cs", ReadFile("Assets/Lab/Level4/Code/" + f + ".cs"));
+        }
+        foreach (var f in new[] { "JumperEnemy", "HeavyEnemy", "FloatEnemy", "SplitterEnemy" })
+        {
+            sb.Append(",");
+            Prop(sb, f + ".cs", ReadFile("Assets/Lab/Level4/Unity/" + f + ".cs"));
         }
         sb.Append("}}");
         return sb.ToString();

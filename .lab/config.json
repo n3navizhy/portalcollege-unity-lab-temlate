@@ -1,4 +1,5 @@
 {
   "upstream": "https://github.com/n3navizhy/portalcollege-unity-lab-temlate.git",
-  "checksUrl": "https://raw.githubusercontent.com/n3navizhy/portalcollege-unity-lab-temlate/main/Assets/Lab/Editor/LabChecks.cs"
+  "checksUrl": "https://raw.githubusercontent.com/n3navizhy/portalcollege-unity-lab-temlate/main/Assets/Lab/Editor/LabChecks.cs",
+  "checksBase": "https://raw.githubusercontent.com/n3navizhy/portalcollege-unity-lab-temlate/main/Assets/Lab/Editor/"
 }

@@ -66,7 +66,8 @@ public class LabWindow : EditorWindow
         EditorGUILayout.HelpBox(
             "Уровень 1 — Assets/Lab/Level1/Inventory.cs\n" +
             "Уровень 2 — Assets/Lab/Level2/CraftingSystem.cs\n" +
-            "Уровень 3 — Assets/Lab/Level3/Scripts (Unity, силы)\n\n" +
+            "Уровень 3 — Assets/Lab/Level3/Scripts (Unity, силы)\n" +
+            "Уровень 4 — Assets/Lab/Level4/Code и Level4/Unity (наследование, интерфейсы)\n\n" +
             "Напишите методы, сохраните файл, дождитесь, пока Unity перекомпилирует, и нажмите «Проверить».",
             MessageType.Info);
 
@@ -86,6 +87,15 @@ public class LabWindow : EditorWindow
 
         if (GUILayout.Button("Уровень 3: создать / открыть сцену с силами", GUILayout.Height(32)))
             Level3SceneBuilder.BuildOrOpen();
+
+        EditorGUILayout.BeginHorizontal();
+        if (GUILayout.Button("Проверить уровень 4", GUILayout.Height(32)))
+        {
+            results = LabChecks4.Level4(); resultsTitle = "Уровень 4 — Наследование и интерфейсы";
+        }
+        if (GUILayout.Button("Уровень 4: сцена с врагами", GUILayout.Height(32)))
+            Level4SceneBuilder.BuildOrOpen();
+        EditorGUILayout.EndHorizontal();
 
         DrawSend();
 

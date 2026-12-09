@@ -1,5 +1,5 @@
 <Project Sdk="Microsoft.NET.Sdk">
-  <!-- Проверка уровней 1–2 без Unity. Запускается на GitHub при каждой сдаче. -->
+  <!-- Проверка уровней 1, 2 и 4 без Unity. Запускается на GitHub при каждой сдаче. -->
   <PropertyGroup>
     <OutputType>Exe</OutputType>
     <TargetFramework>net8.0</TargetFramework>
@@ -13,8 +13,9 @@
   <ItemGroup>
     <Compile Include="Program.cs" />
     <Compile Include="UnityStubs.cs" />
-    <Compile Include="checks/LabChecks.cs" />
+    <Compile Include="checks/*.cs" />
     <Compile Include="../../Assets/Lab/Level1/*.cs" />
     <Compile Include="../../Assets/Lab/Level2/*.cs" />
+    <Compile Include="../../Assets/Lab/Level4/Code/*.cs" />
   </ItemGroup>
 </Project>

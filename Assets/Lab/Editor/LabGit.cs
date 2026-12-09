@@ -125,8 +125,8 @@ public static class LabGit
         try
         {
             json = LabSubmit.BuildJson();
-            var l1 = LabChecks.Level1(); var l2 = LabChecks.Level2();
-            summary = $"Сдача: уровень 1 {Passed(l1)}/{l1.Count}, уровень 2 {Passed(l2)}/{l2.Count}";
+            var l1 = LabChecks.Level1(); var l2 = LabChecks.Level2(); var l4 = LabChecks4.Level4();
+            summary = $"Сдача: уровень 1 {Passed(l1)}/{l1.Count}, уровень 2 {Passed(l2)}/{l2.Count}, уровень 4 {Passed(l4)}/{l4.Count}";
             File.WriteAllText(Path.Combine(Root, "lab-results.json"), json, new UTF8Encoding(false));
         }
         catch (Exception e)

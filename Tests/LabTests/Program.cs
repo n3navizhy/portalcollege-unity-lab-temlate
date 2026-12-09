@@ -11,15 +11,18 @@ public static class Program
         Console.OutputEncoding = Encoding.UTF8;
         var l1 = LabChecks.Level1();
         var l2 = LabChecks.Level2();
+        var l4 = LabChecks4.Level4();
 
         var md = new StringBuilder();
         md.AppendLine("## Результаты автопроверки");
         Print("Уровень 1 — Инвентарь героя", l1, md);
         Print("Уровень 2 — Система крафта", l2, md);
+        Print("Уровень 4 — Наследование и интерфейсы", l4, md);
 
         string json = "{"
             + "\"level1\":" + Score(l1) + ","
             + "\"level2\":" + Score(l2) + ","
+            + "\"level4\":" + Score(l4) + ","
             + "\"commit\":\"" + (Environment.GetEnvironmentVariable("GITHUB_SHA") ?? "") + "\","
             + "\"checkedAt\":\"" + DateTime.UtcNow.ToString("yyyy-MM-ddTHH:mm:ssZ") + "\""
             + "}";
