@@ -1,0 +1,40 @@
+name: Автопроверка
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  grade:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+
+      - name: Эталонные проверки преподавателя
+        run: |
+          mkdir -p Tests/LabTests/checks
+          URL=$(python3 -c "import json;print(json.load(open('.lab/config.json')).get('checksUrl',''))")
+          if ! curl -fsSL "$URL" -o Tests/LabTests/checks/LabChecks.cs; then
+            echo "::warning::Не удалось скачать эталонные проверки, беру копию из репозитория"
+            cp Assets/Lab/Editor/LabChecks.cs Tests/LabTests/checks/LabChecks.cs
+          fi
+
+      - name: Проверка уровней 1–2
+        run: dotnet run --project Tests/LabTests -c Release
+
+      - name: Результат
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: grade
+          path: grade.json
+          if-no-files-found: warn

@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Лабораторная: классы, коллекции, силы</title>
+<style>
+  :root{--acc:#3B4BC8;--bg:#fafafc;--card:#fff;--line:#dfe1ea;--grey:#f2f3f7;--warn:#fff4e0;--warnb:#e8a33d;--ok:#e8f6ec;--okb:#3ba55c;--text:#1d1f2b;--muted:#6b6f80}
+  *{box-sizing:border-box}
+  body{margin:0;font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--text);background:var(--bg)}
+  .wrap{max-width:860px;margin:0 auto;padding:24px 20px 80px}
+  h1{color:var(--acc);font-size:32px;margin:8px 0 4px}
+  h2{color:var(--acc);font-size:23px;margin:38px 0 10px;padding-top:8px;border-top:1px solid var(--line)}
+  h3{font-size:18px;margin:22px 0 8px}
+  code,pre{font-family:Consolas,"DejaVu Sans Mono",monospace}
+  code{background:var(--grey);padding:1px 5px;border-radius:4px;font-size:.92em}
+  .sub{color:var(--muted);margin:0 0 14px}
+  table{border-collapse:collapse;width:100%;margin:10px 0;font-size:15px}
+  th,td{border:1px solid var(--line);padding:7px 9px;text-align:left;vertical-align:top}
+  th{background:var(--grey)}
+  .note{border-left:4px solid var(--warnb);background:var(--warn);padding:10px 14px;border-radius:6px;margin:12px 0}
+  .done{border-left:4px solid var(--okb);background:var(--ok);padding:10px 14px;border-radius:6px;margin:12px 0}
+  .flow{background:var(--grey);border-radius:8px;padding:12px;text-align:center;margin:12px 0}
+  .code{position:relative;margin:10px 0}
+  .code pre{background:#1e2030;color:#e6e8f2;padding:14px 16px;border-radius:8px;overflow-x:auto;font-size:14px;line-height:1.45;margin:0;white-space:pre-wrap}
+  .copy{position:absolute;top:8px;right:8px;background:#3a3f5c;color:#fff;border:0;border-radius:6px;padding:4px 10px;font-size:13px;cursor:pointer}
+  .copy:hover{background:var(--acc)}
+  ul.steps{list-style:none;padding:0;margin:8px 0;counter-reset:s}
+  ul.steps>li{position:relative;padding:6px 8px 6px 40px;border-radius:6px;margin:2px 0}
+  ul.steps>li:hover{background:#f0f1f8}
+  ul.steps>li>input{position:absolute;left:10px;top:10px;width:19px;height:19px;accent-color:var(--okb);cursor:pointer}
+  ul.steps>li.checked>.t{color:var(--muted);text-decoration:line-through;text-decoration-color:#b5b8c6}
+  ul.steps>li .t{cursor:pointer;display:block}
+  ul.plain{margin:6px 0 6px 4px}
+  .bar{position:sticky;top:0;z-index:5;background:rgba(250,250,252,.95);backdrop-filter:blur(4px);border-bottom:1px solid var(--line)}
+  .bar .in{max-width:860px;margin:0 auto;padding:8px 20px;display:flex;align-items:center;gap:12px;font-size:14px}
+  .track{flex:1;height:8px;background:var(--line);border-radius:4px;overflow:hidden}
+  .fill{height:100%;width:0;background:var(--okb);transition:width .25s}
+  .bar a{color:var(--acc);text-decoration:none;white-space:nowrap}
+  .reset{background:none;border:1px solid var(--line);border-radius:6px;padding:3px 9px;cursor:pointer;color:var(--muted);font-size:13px}
+  .final{background:var(--card);border:2px solid var(--acc);border-radius:12px;padding:6px 20px 16px;margin-top:40px}
+  .final h2{border:0;margin-top:14px}
+  .final h3{margin-top:16px}
+  .celebrate{display:none;background:var(--ok);border-radius:8px;padding:12px;text-align:center;font-weight:600;margin-top:12px}
+  @media print{.bar,.copy,.reset{display:none}.code pre{background:#f2f3f7;color:#000}}
+  .lvl{display:inline-block;padding:2px 10px;border-radius:12px;font-size:13px;font-weight:600;color:#fff;margin-right:6px}
+  .l1{background:#3BA55C}.l2{background:#E8A33D}.l3{background:#C8463B}
+</style>
+</head>
+<body>
+<div class="bar"><div class="in">
+  <span>Прогресс: <b id="pct">0%</b></span>
+  <div class="track"><div class="fill" id="fill"></div></div>
+  <a href="#final">Итоговый чек-лист ↓</a>
+  <button class="reset" id="reset" title="Снять все галочки">Сбросить</button>
+</div></div>
+
+<div class="wrap">
+<h1>Классы, коллекции и силы</h1>
+<p class="sub"><b>Введение в программирование · лабораторная работа · 90 минут</b></p>
+<p>Продолжаем писать методы в классах со списками <code>List</code> и словарями <code>Dictionary</code>. Работа идёт прямо в Unity: вы пишете код, а окно «Лаборатория» само проверяет его и показывает, что верно, а что нет. На третьем уровне — физика: необычные движения через силы.</p>
+<p>Отмечайте галочками выполненные шаги — прогресс сохраняется, даже если закрыть страницу.</p>
+
+<h2 id="github">Работа через GitHub</h2>
+<p>У каждого из вас свой <b>приватный репозиторий</b> на GitHub: туда вы сдаёте работу, оттуда получаете новые задания. Видите его только вы и преподаватель. Если преподаватель сказал работать без GitHub — переходите к разделу <a href="#setup">«Подготовка проекта»</a>.</p>
+<h3>Первый раз (10 мин)</h3>
+<ul class="steps">
+  <li><input type="checkbox" id="gh0"><label class="t" for="gh0">Установите <b>Git для Windows</b> с сайта <b>git-scm.com</b> (все настройки по умолчанию — «Next» до конца). Если работаете на своём ноутбуке — один раз; на компьютере колледжа Git уже стоит. Скажите преподавателю свой <b>логин GitHub</b>, чтобы он создал вам репозиторий.</label></li>
+  <li><input type="checkbox" id="gh1"><label class="t" for="gh1">Войдите на <b>github.com</b> и примите приглашение в репозиторий: оно пришло на почту или ждёт на странице <code>github.com/n3navizhy/lab-ваш-логин</code>.</label></li>
+  <li><input type="checkbox" id="gh2"><label class="t" for="gh2">Откройте папку «Документы», щёлкните по адресной строке Проводника, напечатайте <code>cmd</code> и нажмите Enter. В терминале выполните команду (адрес — ваш репозиторий):</label></li>
+</ul>
+<div class="code"><pre>git clone https://github.com/n3navizhy/lab-ваш-логин.git</pre></div>
+<ul class="steps">
+  <li><input type="checkbox" id="gh3"><label class="t" for="gh3">Unity Hub → <b>«Добавить»</b> → <b>«Добавить проект с диска»</b> → выберите скачанную папку <code>lab-ваш-логин</code>. Если Hub пишет, что версия редактора другая или не установлена, — выберите свою установленную версию Unity (подойдёт Unity 6 и новее) и согласитесь на обновление проекта. Первое открытие займёт несколько минут.</label></li>
+  <li><input type="checkbox" id="gh4"><label class="t" for="gh4">В окне «Лаборатория», в разделе «Отправить результат преподавателю», впишите фамилию, имя, группу и <b>логин GitHub</b>.</label></li>
+</ul>
+<h3>Кнопки GitHub в окне «Лаборатория»</h3>
+<table>
+<tr><th>Кнопка</th><th>Что делает</th></tr>
+<tr><td><b>Сдать на GitHub</b></td><td>Проверяет уровни 1–2, сохраняет вашу работу и отправляет в ваш репозиторий. Сдавать можно сколько угодно раз. При первой сдаче откроется окно входа в GitHub — войдите в <b>свой</b> аккаунт. Через 1–2 минуты GitHub сам перепроверит работу — результат на вкладке <b>Actions</b> вашего репозитория.</td></tr>
+<tr><td><b>Получить новые задания</b></td><td>Скачивает задания, которые добавил преподаватель. Ваш код не трогается.</td></tr>
+<tr><td><b>Выйти из GitHub</b></td><td>Нажмите <b>в конце пары</b>, если компьютер общий. Иначе следующий студент сдаст работу под вашим именем.</td></tr>
+</table>
+<div class="note">В уровнях 1–2 не используйте ничего из Unity, кроме <code>Debug.Log</code> и <code>Mathf</code>: на GitHub эти файлы проверяются без Unity.</div>
+
+<h2 id="setup">Подготовка проекта без GitHub (5–10 мин)</h2>
+<p>Если преподаватель уже раздал готовый проект — откройте его в Unity Hub («Добавить» → папка проекта) и переходите к разделу <a href="#start">«Как начать»</a>. Если у вас только файл <code>UnityLab.unitypackage</code> — сделайте шаги ниже.</p>
+<div class="note"><b>Важно:</b> <code>.unitypackage</code> — это не проект, а набор файлов. Если открыть его двойным щелчком без открытого редактора, Unity Hub покажет пустой список «Нет проектов». Пакет нужно <b>импортировать в уже созданный проект</b>.</div>
+<ul class="steps">
+  <li><input type="checkbox" id="su1"><label class="t" for="su1"><b>Проверьте редактор.</b> В Unity Hub слева откройте «Установки». Если там пусто — «Установить редактор» → Unity 6 LTS (или версия, которую назвал преподаватель). Установка занимает 10–20 минут.</label></li>
+  <li><input type="checkbox" id="su2"><label class="t" for="su2"><b>Создайте проект.</b> «Проекты» → «Новый проект» → шаблон <b>Universal 3D</b> или <b>3D (Built-In Render Pipeline)</b> → имя <code>UnityLab</code> → «Создать проект». Первый запуск займёт пару минут.</label></li>
+  <li><input type="checkbox" id="su3"><label class="t" for="su3"><b>Импортируйте пакет.</b> В открытом редакторе Unity: верхнее меню <b>Assets → Import Package → Custom Package…</b> → выберите <code>UnityLab.unitypackage</code> → в окне со списком файлов нажмите <b>Import</b>. (Можно и так: при открытом редакторе дважды щёлкнуть по файлу пакета.)</label></li>
+  <li><input type="checkbox" id="su4"><label class="t" for="su4">Дождитесь компиляции (значок справа внизу перестанет крутиться). В верхнем меню появится пункт <b>«Лаборатория»</b>, а окно лабораторки откроется само.</label></li>
+</ul>
+<div class="note">Если меню «Лаборатория» не появилось — откройте <b>Window → General → Console</b> и покажите преподавателю красные ошибки.</div>
+
+<h2 id="start">Как начать (5 мин)</h2>
+<ul class="steps">
+  <li><input type="checkbox" id="st1"><label class="t" for="st1">Откройте проект в Unity. Должно появиться окно <b>«Лаборатория»</b>. Если не появилось — в верхнем меню <b>Лаборатория → Открыть лабораторку</b>.</label></li>
+  <li><input type="checkbox" id="st2"><label class="t" for="st2">Нажмите <b>«Проверить уровень 1»</b>. Все пункты серые «…» — это нормально: методы ещё не написаны.</label></li>
+  <li><input type="checkbox" id="st3"><label class="t" for="st3">Выберите уровень по таблице ниже. Решили все основные задачи уровня — переходите на следующий.</label></li>
+</ul>
+<table>
+<tr><th>Уровень</th><th>Тема</th><th>Файл</th><th>Для кого</th></tr>
+<tr><td><span class="lvl l1">1</span></td><td>Инвентарь героя: <code>List&lt;Item&gt;</code></td><td><code>Assets/Lab/Level1/Inventory.cs</code></td><td>Если со списками ещё неуверенно</td></tr>
+<tr><td><span class="lvl l2">2</span></td><td>Система крафта: <code>Dictionary</code>, вложенные словари</td><td><code>Assets/Lab/Level2/CraftingSystem.cs</code></td><td>Если списки даются легко</td></tr>
+<tr><td><span class="lvl l3">3</span></td><td>Необычные движения через силы</td><td><code>Assets/Lab/Level3/Scripts/</code></td><td>Если уверенно пишете классы и хотите Unity</td></tr>
+</table>
+<div class="note"><b>Как работает проверка:</b> пишете метод → сохраняете файл (Ctrl+S) → ждёте, пока Unity перекомпилирует (крутится значок справа внизу) → «Проверить уровень». <b>✔</b> — верно, <b>✘</b> — ошибка (под ней подсказка), <b>…</b> — метод ещё не написан. Если в консоли красные ошибки компиляции — сначала исправьте их, иначе проверка не обновится.</div>
+
+<h2 id="l1"><span class="lvl l1">1</span> Инвентарь героя (List)</h2>
+<p>Класс <code>Item</code> уже готов: у предмета есть <code>Name</code>, <code>Type</code>, <code>Weight</code> и <code>Price</code>. В классе <code>Inventory</code> лежит список <code>items</code> и максимальный вес <code>MaxWeight</code>. Ваша задача — написать методы.</p>
+<h3>Напоминание</h3>
+<table>
+<tr><th>Что сделать</th><th>Код</th></tr>
+<tr><td>Пройти по всем элементам</td><td><code>foreach (Item item in items) { ... }</code></td></tr>
+<tr><td>Добавить / удалить по индексу</td><td><code>items.Add(item)</code>, <code>items.RemoveAt(i)</code></td></tr>
+<tr><td>Количество</td><td><code>items.Count</code></td></tr>
+<tr><td>Сравнить строки без учёта регистра</td><td><code>string.Equals(a, b, StringComparison.OrdinalIgnoreCase)</code></td></tr>
+<tr><td>Удалять в цикле</td><td>Только <code>for</code> с конца: <code>for (int i = items.Count - 1; i &gt;= 0; i--)</code></td></tr>
+</table>
+<h3>Задачи</h3>
+<ul class="steps">
+  <li><input type="checkbox" id="t11"><label class="t" for="t11"><b>1.1 GetTotalWeight</b> — общий вес всех предметов.</label></li>
+  <li><input type="checkbox" id="t12"><label class="t" for="t12"><b>1.2 AddItem</b> — добавить, если влезает по весу (вернуть <code>true</code>), иначе <code>false</code>. Подсказка: используйте свой <code>GetTotalWeight()</code>.</label></li>
+  <li><input type="checkbox" id="t13"><label class="t" for="t13"><b>1.3 RemoveItem</b> — удалить первый предмет с таким именем без учёта регистра.</label></li>
+  <li><input type="checkbox" id="t14"><label class="t" for="t14"><b>1.4 CountByType</b> — сколько предметов данного типа.</label></li>
+  <li><input type="checkbox" id="t15"><label class="t" for="t15"><b>1.5 GetMostExpensive</b> — самый дорогой предмет или <code>null</code>, если пусто.</label></li>
+  <li><input type="checkbox" id="t16"><label class="t" for="t16"><b>1.6 GetItemsCheaperThan</b> — новый список предметов дешевле цены (строго меньше).</label></li>
+  <li><input type="checkbox" id="t17"><label class="t" for="t17"><b>1.7 БОНУС SellAll</b> — продать все предметы типа: удалить и вернуть сумму цен.</label></li>
+  <li><input type="checkbox" id="t18"><label class="t" for="t18">«Проверить уровень 1» — все основные пункты зелёные. Сделайте скриншот окна.</label></li>
+</ul>
+
+<h2 id="l2"><span class="lvl l2">2</span> Система крафта (Dictionary)</h2>
+<p>В классе <code>CraftingSystem</code> два словаря. <code>resources</code> — склад: «ресурс → количество». <code>recipes</code> — рецепты: «что крафтим → словарь ингредиентов». Это <b>словарь словарей</b>:</p>
+<div class="code"><pre>recipes["Меч"] = new Dictionary&lt;string, int&gt; { { "Железо", 3 }, { "Дерево", 1 } };
+
+// Пройти по ингредиентам меча:
+foreach (var pair in recipes["Меч"])
+{
+    string resource = pair.Key;   // "Железо"
+    int need = pair.Value;        // 3
+}</pre></div>
+<h3>Напоминание</h3>
+<table>
+<tr><th>Что сделать</th><th>Код</th></tr>
+<tr><td>Есть ли ключ</td><td><code>dict.ContainsKey(key)</code></td></tr>
+<tr><td>Получить, если есть</td><td><code>if (dict.TryGetValue(key, out int value)) { ... }</code></td></tr>
+<tr><td>Записать / перезаписать</td><td><code>dict[key] = value;</code></td></tr>
+<tr><td>Увеличить</td><td><code>dict[key] += 5;</code> (только если ключ уже есть!)</td></tr>
+<tr><td>Удалить ключ</td><td><code>dict.Remove(key)</code></td></tr>
+<tr><td>Все ключи</td><td><code>foreach (string key in dict.Keys)</code></td></tr>
+<tr><td>Копия словаря</td><td><code>new Dictionary&lt;string, int&gt;(other)</code></td></tr>
+</table>
+<h3>Задачи</h3>
+<ul class="steps">
+  <li><input type="checkbox" id="t21"><label class="t" for="t21"><b>2.1 AddResource</b> — добавить или увеличить; при <code>amount &lt;= 0</code> ничего не делать.</label></li>
+  <li><input type="checkbox" id="t22"><label class="t" for="t22"><b>2.2 GetAmount</b> — количество или 0.</label></li>
+  <li><input type="checkbox" id="t23"><label class="t" for="t23"><b>2.3 CanCraft</b> — хватает ли ресурсов; неизвестный рецепт → <code>false</code>.</label></li>
+  <li><input type="checkbox" id="t24"><label class="t" for="t24"><b>2.4 Craft</b> — списать ингредиенты (ключи с нулём удалить), добавить предмет +1. Если не хватает — ничего не трогать.</label></li>
+  <li><input type="checkbox" id="t25"><label class="t" for="t25"><b>2.5 GetMissing</b> — словарь «чего и сколько не хватает».</label></li>
+  <li><input type="checkbox" id="t26"><label class="t" for="t26"><b>2.6 GetCraftableRecipes</b> — список рецептов, доступных сейчас.</label></li>
+  <li><input type="checkbox" id="t27"><label class="t" for="t27"><b>2.7 БОНУС AddRecipe</b> — новый рецепт; сохранить копию словаря.</label></li>
+  <li><input type="checkbox" id="t28"><label class="t" for="t28"><b>2.8 БОНУС MaxCraftCount</b> — сколько раз можно скрафтить подряд. Подсказка: для каждого ингредиента «есть / нужно», берём минимум.</label></li>
+  <li><input type="checkbox" id="t29"><label class="t" for="t29">«Проверить уровень 2» — все основные пункты зелёные. Сделайте скриншот окна.</label></li>
+</ul>
+
+<h2 id="l3"><span class="lvl l3">3</span> Необычные движения через силы</h2>
+<p>Объект с компонентом <b>Rigidbody</b> двигает физический движок. Мы не меняем позицию напрямую, а <b>прикладываем силы</b> — и движение получается естественным: с инерцией, отскоками, разгоном.</p>
+<h3>Три правила</h3>
+<ol>
+  <li>Силы прикладываем в <code>FixedUpdate</code> — он вызывается с шагом физики (50 раз в секунду).</li>
+  <li>Клавиши читаем в <code>Update</code>, запоминаем в переменную, а применяем в <code>FixedUpdate</code>. Так сделано в <code>BallController</code> — посмотрите как пример.</li>
+  <li>Скорость: <code>rb.GetVelocity()</code> и <code>rb.SetVelocity(v)</code> — работают в любой версии Unity.</li>
+</ol>
+<h3>Режимы силы: ForceMode</h3>
+<table>
+<tr><th>Режим</th><th>Учитывает массу?</th><th>Как действует</th><th>Пример</th></tr>
+<tr><td><code>Force</code></td><td>да</td><td>Постоянно, каждый шаг физики</td><td>Двигатель, разгон шара</td></tr>
+<tr><td><code>Acceleration</code></td><td>нет</td><td>Постоянно, каждый шаг физики</td><td>Ветер, гравитация планеты</td></tr>
+<tr><td><code>Impulse</code></td><td>да</td><td>Один раз, мгновенно</td><td>Прыжок, удар, батут</td></tr>
+<tr><td><code>VelocityChange</code></td><td>нет</td><td>Один раз, мгновенно</td><td>Рывок, телепорт-толчок</td></tr>
+</table>
+<h3>Подготовка</h3>
+<ul class="steps">
+  <li><input type="checkbox" id="t30"><label class="t" for="t30">В окне «Лаборатория» нажмите <b>«Уровень 3: создать / открыть сцену с силами»</b>. Откроется сцена со станциями.</label></li>
+  <li><input type="checkbox" id="t30b"><label class="t" for="t30b">Нажмите Play. Шар катается на <b>WASD</b>, прыгает на <b>Пробел</b>. Пока ничего «необычного» не работает — это ваша задача.</label></li>
+</ul>
+<p>Каждый скрипт в <code>Assets/Lab/Level3/Scripts</code> содержит пошаговые подсказки в комментариях. Пишите код вместо строки <code>// ваш код здесь</code>.</p>
+
+<h3>3.1 Батут — <code>Trampoline.cs</code></h3>
+<p>Всё, что падает на синюю платформу, подлетает вверх на одну и ту же высоту. Метод <code>OnCollisionEnter</code> вызывается в момент удара.</p>
+<ul class="steps">
+  <li><input type="checkbox" id="t31"><label class="t" for="t31">Шар и ящики отскакивают от батута. Высота отскока не зависит от того, с какой высоты упали.</label></li>
+  <li><input type="checkbox" id="t31b"><label class="t" for="t31b">Эксперимент: поменяйте <code>bounceImpulse</code> в инспекторе прямо в Play. Почему тяжёлый ящик подлетает ниже лёгкого? (Подсказка: Impulse учитывает массу.)</label></li>
+</ul>
+
+<h3>3.2 Зона ветра — <code>WindArea.cs</code></h3>
+<p>Голубая зона на полу — ветер. <code>OnTriggerStay</code> вызывается каждый шаг физики, пока объект внутри триггера. Порывы делаем через <code>Mathf.PerlinNoise</code> — плавный случайный шум.</p>
+<ul class="steps">
+  <li><input type="checkbox" id="t32"><label class="t" for="t32">Шар и ящики в зоне сносит вбок, сила ветра «гуляет» порывами.</label></li>
+  <li><input type="checkbox" id="t32b"><label class="t" for="t32b">Эксперимент: поставьте <code>direction = (0, 1, 0)</code> и <code>strength = 15</code>. Получился восходящий поток — шар взлетает. Почему при <code>strength = 5</code> он не взлетает, даже в сильный порыв?</label></li>
+</ul>
+
+<h3>3.3 Орбита — <code>OrbitBody.cs</code></h3>
+<p>Спутник летает вокруг зелёной планеты <b>только за счёт силы</b> — никаких <code>transform.RotateAround</code>! Нужны две вещи: начальная скорость по касательной и сила к центру, которая слабеет с расстоянием: <code>a = G / r²</code>.</p>
+<div class="code"><pre>Скорость для круговой орбиты:  v = √(G / r)
+Касательная:  Vector3.Cross(toCenter, Vector3.up)  — перпендикуляр к направлению на центр</pre></div>
+<ul class="steps">
+  <li><input type="checkbox" id="t33"><label class="t" for="t33">Спутник летает по кругу вокруг планеты и не улетает.</label></li>
+  <li><input type="checkbox" id="t33b"><label class="t" for="t33b">Эксперимент: умножьте начальную скорость на 1.2 — орбита станет вытянутым эллипсом. На 1.5 — спутник улетит. А если на 0.5?</label></li>
+  <li><input type="checkbox" id="t33c"><label class="t" for="t33c">Эксперимент: в Play толкните спутник шаром. Что стало с орбитой?</label></li>
+</ul>
+
+<h3>3.4 Дрон — <code>HoverDrone.cs</code></h3>
+<p>Оранжевый дрон зависает на высоте 3 и покачивается. Это <b>пружина с амортизатором</b>: ниже цели — толкаем вверх, а скорость гасим, чтобы не прыгал. Такой же принцип в подвеске машин и в стабилизации настоящих дронов.</p>
+<div class="code"><pre>ускорение = −gravity.y  +  ошибка × spring  −  скорость_y × damping</pre></div>
+<ul class="steps">
+  <li><input type="checkbox" id="t34"><label class="t" for="t34">Дрон взлетает, зависает и плавно покачивается. Если запрыгнуть на него шаром — проседает и возвращается.</label></li>
+  <li><input type="checkbox" id="t34b"><label class="t" for="t34b">Эксперимент: <code>damping = 0</code> — что происходит? <code>damping = 30</code>? Запишите вывод.</label></li>
+  <li><input type="checkbox" id="t34c"><label class="t" for="t34c"><b>БОНУС 3.4*:</b> перетащите Player в поле <code>follow</code> и допишите следование по X и Z — дрон-компаньон летает рядом с игроком.</label></li>
+</ul>
+
+<h3>3.5 Магнит — <code>Magnet.cs</code> (висит на игроке)</h3>
+<p>Держите <b>E</b> — ящики вокруг притягиваются к шару, сильнее вблизи. <b>Q</b> — взрыв отталкивает всё вокруг. <code>Physics.OverlapSphere</code> находит все коллайдеры в радиусе.</p>
+<ul class="steps">
+  <li><input type="checkbox" id="t35"><label class="t" for="t35">E притягивает ящики, Q разбрасывает их взрывом.</label></li>
+  <li><input type="checkbox" id="t35b"><label class="t" for="t35b">Эксперимент: подкатитесь к спутнику и зажмите E. Что победит — магнит или планета?</label></li>
+</ul>
+
+<h3>3.6 БОНУС: рывок — <code>BallController.cs</code>, метод <code>DoDash</code></h3>
+<ul class="steps">
+  <li><input type="checkbox" id="t36"><label class="t" for="t36">По <b>Shift</b> шар делает резкий рывок (<code>ForceMode.VelocityChange</code>) не чаще раза в секунду.</label></li>
+</ul>
+<div class="done"><b>Сдать по уровню 3:</b> видео или GIF 20–30 секунд, где видно все сделанные станции (запись экрана Win+Alt+R), + ответы на вопросы экспериментов.</div>
+
+<h2 id="send">Сдача работы (5 мин)</h2>
+<h3>1. Отправьте результат из Unity</h3>
+<ul class="steps">
+  <li><input type="checkbox" id="sd1"><label class="t" for="sd1">В окне «Лаборатория» откройте раздел <b>«Отправить результат преподавателю»</b>, впишите фамилию, имя и группу.</label></li>
+  <li><input type="checkbox" id="sd2"><label class="t" for="sd2">Если делали уровень 3 — отметьте станции, которые работают.</label></li>
+  <li><input type="checkbox" id="sd3"><label class="t" for="sd3">Нажмите <b>«Отправить результат»</b>. Unity сам проверит уровни 1–2 и отправит баллы и ваш код преподавателю. Дождитесь сообщения «Результаты отправлены ✔».</label></li>
+</ul>
+<div class="note">Отправлять можно несколько раз — преподаватель увидит последнюю попытку. Если пишет «Нет связи с сервером» — нажмите <b>«Сохранить в файл»</b> и приложите этот файл к сообщению в Discord.</div>
+<h3>2. Дополнительно — в Discord</h3>
+<p>Одним сообщением в Discord, в канал заданий:</p>
+<ul class="plain">
+  <li><b>Уровни 1–2:</b> скриншот окна «Лаборатория» с результатами проверки + файл <code>Inventory.cs</code> и/или <code>CraftingSystem.cs</code>;</li>
+  <li><b>Уровень 3:</b> видео станций + скрипты из <code>Level3/Scripts</code> + ответы на вопросы экспериментов.</li>
+</ul>
+<table>
+<tr><th>Результат</th><th>Оценка</th></tr>
+<tr><td>Все основные задачи уровня 1</td><td>3</td></tr>
+<tr><td>Уровень 1 полностью + основные задачи уровня 2</td><td>4</td></tr>
+<tr><td>Уровень 2 полностью <b>или</b> 4 из 5 станций уровня 3</td><td>5</td></tr>
+</table>
+
+<div class="final" id="final">
+<h2>Итоговый чек-лист</h2>
+<p>Отметьте то, что относится к вашему уровню. Всё отмечено — можно сдавать.</p>
+<h3><span class="lvl l1">1</span> Уровень 1</h3>
+<ul class="steps">
+  <li><input type="checkbox" id="f11"><label class="t" for="f11">Все основные проверки уровня 1 зелёные (1.1–1.6)</label></li>
+  <li><input type="checkbox" id="f12"><label class="t" for="f12">Бонус 1.7 SellAll (по желанию)</label></li>
+</ul>
+<h3><span class="lvl l2">2</span> Уровень 2</h3>
+<ul class="steps">
+  <li><input type="checkbox" id="f21"><label class="t" for="f21">Все основные проверки уровня 2 зелёные (2.1–2.6)</label></li>
+  <li><input type="checkbox" id="f22"><label class="t" for="f22">Бонусы 2.7–2.8 (по желанию)</label></li>
+</ul>
+<h3><span class="lvl l3">3</span> Уровень 3</h3>
+<ul class="steps">
+  <li><input type="checkbox" id="f31"><label class="t" for="f31">Батут подбрасывает на одну высоту</label></li>
+  <li><input type="checkbox" id="f32"><label class="t" for="f32">Ветер сдувает порывами</label></li>
+  <li><input type="checkbox" id="f33"><label class="t" for="f33">Спутник держится на орбите</label></li>
+  <li><input type="checkbox" id="f34"><label class="t" for="f34">Дрон зависает и покачивается</label></li>
+  <li><input type="checkbox" id="f35"><label class="t" for="f35">Магнит притягивает (E) и отталкивает (Q)</label></li>
+  <li><input type="checkbox" id="f36"><label class="t" for="f36">Ответы на вопросы экспериментов записаны</label></li>
+</ul>
+<h3>Сдача</h3>
+<ul class="steps">
+  <li><input type="checkbox" id="f41"><label class="t" for="f41">В консоли Unity нет красных ошибок</label></li>
+  <li><input type="checkbox" id="f42"><label class="t" for="f42">Скриншот проверки / видео станций готовы</label></li>
+  <li><input type="checkbox" id="f45"><label class="t" for="f45">Если работаю через GitHub: нажал «Сдать на GitHub» и увидел «✔ Работа сдана»</label></li>
+  <li><input type="checkbox" id="f46"><label class="t" for="f46">Если компьютер общий: в конце пары нажал «Выйти из GitHub»</label></li>
+  <li><input type="checkbox" id="f44"><label class="t" for="f44">Нажал «Отправить результат» в окне «Лаборатория» и увидел «Результаты отправлены ✔» (или сохранил файл результата)</label></li>
+  <li><input type="checkbox" id="f43"><label class="t" for="f43">Отправил всё одним сообщением в Discord</label></li>
+</ul>
+<div class="celebrate" id="cele">Всё отмечено — работа сдана. Отличная пара!</div>
+</div>
+
+<h2 id="help">Если что-то пошло не так</h2>
+<table>
+<tr><th>Проблема</th><th>Что делать</th></tr>
+<tr><td>Unity Hub после открытия пакета показывает «Нет проектов»</td><td>Пакет не открывается сам по себе. Создайте проект и импортируйте пакет через Assets → Import Package → Custom Package (раздел <a href="#setup">«Подготовка проекта»</a>)</td></tr>
+<tr><td>«Git не найден»</td><td>На компьютере не установлен Git. Позовите преподавателя или сдайте через «Отправить результат» / «Сохранить в файл»</td></tr>
+<tr><td>«Этот проект не скачан с GitHub»</td><td>Вы открыли не свой клон репозитория. Склонируйте его командой <code>git clone</code> (раздел <a href="#github">«Работа через GitHub»</a>) и откройте именно эту папку</td></tr>
+<tr><td>«Не удалось отправить на GitHub»</td><td>Проверьте, что приняли приглашение в репозиторий и вошли в <b>свой</b> аккаунт. Если вошли в чужой — «Выйти из GitHub» и сдайте снова</td></tr>
+<tr><td>«Новые задания конфликтуют с вашими файлами»</td><td>Ничего не сломано, ваш код на месте. Позовите преподавателя</td></tr>
+<tr><td>На GitHub в Actions красный крестик</td><td>Код не собирается без Unity. Уберите из Inventory.cs / CraftingSystem.cs всё, что связано с Unity, кроме Debug.Log и Mathf</td></tr>
+<tr><td>Нет меню «Лаборатория»</td><td>В консоли есть красные ошибки компиляции — Unity не может собрать скрипты. Двойной щелчок по ошибке откроет строку, исправьте её</td></tr>
+<tr><td>Проверка не обновилась после правки</td><td>Сохраните файл (Ctrl+S) и дождитесь конца компиляции (значок справа внизу перестанет крутиться)</td></tr>
+<tr><td>«Программа упала: NullReferenceException»</td><td>Вы обращаетесь к объекту, который равен <code>null</code>. Например, <code>GetMostExpensive</code> при пустом списке</td></tr>
+<tr><td>«Программа упала: InvalidOperationException… Collection was modified»</td><td>Удаляете из списка внутри <code>foreach</code>. Используйте <code>for</code> с конца</td></tr>
+<tr><td>«Программа упала: KeyNotFoundException»</td><td>Обращаетесь к ключу словаря, которого нет. Используйте <code>TryGetValue</code> или <code>ContainsKey</code></td></tr>
+<tr><td>Шар не двигается</td><td>Щёлкните мышью в окне Game, чтобы оно получило фокус клавиатуры</td></tr>
+<tr><td>Спутник улетает или падает на планету</td><td>Проверьте формулы: скорость <code>Mathf.Sqrt(G / r)</code>, сила <code>G / (r * r)</code>, режим <code>Acceleration</code>, <code>useGravity = false</code></td></tr>
+<tr><td>Дрон улетает в небо</td><td>Знак ошибки: <code>error = target − y</code>, а не наоборот</td></tr>
+<tr><td>Сломал сцену</td><td>«Уровень 3: создать / открыть сцену» → «Пересоздать». Ваши скрипты не пострадают</td></tr>
+</table>
+</div>
+
+<script>
+(function(){
+  var KEY = "unity-lab-v1";
+  var boxes = Array.prototype.slice.call(document.querySelectorAll('ul.steps input[type=checkbox]'));
+  var finals = Array.prototype.slice.call(document.querySelectorAll('#final input[type=checkbox]'));
+  var state = {};
+  try { state = JSON.parse(localStorage.getItem(KEY) || "{}") || {}; } catch(e) { state = {}; }
+  function save(){ try { localStorage.setItem(KEY, JSON.stringify(state)); } catch(e) {} }
+  function update(){
+    var done = 0;
+    boxes.forEach(function(b){
+      b.parentNode.classList.toggle('checked', b.checked);
+      if (b.checked) done++;
+    });
+    var pct = Math.round(done / boxes.length * 100);
+    document.getElementById('pct').textContent = pct + '%';
+    document.getElementById('fill').style.width = pct + '%';
+    var allFinal = finals.every(function(b){ return b.checked; });
+    document.getElementById('cele').style.display = allFinal ? 'block' : 'none';
+  }
+  boxes.forEach(function(b){
+    b.checked = !!state[b.id];
+    b.addEventListener('change', function(){ state[b.id] = b.checked; save(); update(); });
+  });
+  document.getElementById('reset').addEventListener('click', function(){
+    if (!window.confirm || confirm('Снять все галочки?')) {
+      state = {}; save(); boxes.forEach(function(b){ b.checked = false; }); update();
+    }
+  });
+  // Кнопки «Копировать» у блоков кода
+  document.querySelectorAll('.code').forEach(function(box){
+    var btn = document.createElement('button');
+    btn.className = 'copy'; btn.type = 'button'; btn.textContent = 'Копировать';
+    btn.addEventListener('click', function(){
+      var text = box.querySelector('pre').innerText;
+      function ok(){ btn.textContent = 'Скопировано ✓'; setTimeout(function(){ btn.textContent = 'Копировать'; }, 1500); }
+      function fallback(){
+        var ta = document.createElement('textarea'); ta.value = text; document.body.appendChild(ta);
+        ta.select(); try { document.execCommand('copy'); ok(); } catch(e) {} document.body.removeChild(ta);
+      }
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(ok, fallback);
+      } else { fallback(); }
+    });
+    box.appendChild(btn);
+  });
+  update();
+})();
+</script>
+</body>
+</html>
