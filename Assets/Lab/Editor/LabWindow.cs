@@ -67,7 +67,8 @@ public class LabWindow : EditorWindow
             "Уровень 1 — Assets/Lab/Level1/Inventory.cs\n" +
             "Уровень 2 — Assets/Lab/Level2/CraftingSystem.cs\n" +
             "Уровень 3 — Assets/Lab/Level3/Scripts (Unity, силы)\n" +
-            "Уровень 4 — Assets/Lab/Level4/Code и Level4/Unity (наследование, интерфейсы)\n\n" +
+            "Уровень 4 — Assets/Lab/Level4/Code и Level4/Unity (наследование, интерфейсы)\n" +
+            "Уровень 5 — Assets/Lab/Level5 и Level5/Unity (боулинг: списки, словари, силы)\n\n" +
             "Напишите методы, сохраните файл, дождитесь, пока Unity перекомпилирует, и нажмите «Проверить».",
             MessageType.Info);
 
@@ -95,6 +96,15 @@ public class LabWindow : EditorWindow
         }
         if (GUILayout.Button("Уровень 4: сцена с врагами", GUILayout.Height(32)))
             Level4SceneBuilder.BuildOrOpen();
+        EditorGUILayout.EndHorizontal();
+
+        EditorGUILayout.BeginHorizontal();
+        if (GUILayout.Button("Проверить уровень 5", GUILayout.Height(32)))
+        {
+            results = LabChecks5.Level5(); resultsTitle = "Уровень 5 — Боулинг: счёт и рекорды";
+        }
+        if (GUILayout.Button("Уровень 5: создать дорожку", GUILayout.Height(32)))
+            Level5SceneBuilder.BuildOrOpen();
         EditorGUILayout.EndHorizontal();
 
         DrawSend();
@@ -139,7 +149,7 @@ public class LabWindow : EditorWindow
         LabSubmit.Group = EditorGUILayout.TextField("Группа", LabSubmit.Group);
         LabSubmit.GitHubLogin = EditorGUILayout.TextField("Логин GitHub", LabSubmit.GitHubLogin);
 
-        GUILayout.Label("Уровень 3 — отметьте, что работает (проверю по видео):", EditorStyles.miniBoldLabel);
+        GUILayout.Label("Уровни 3–5 — отметьте, что работает (проверю по видео):", EditorStyles.miniBoldLabel);
         for (int i = 0; i < LabSubmit.Level3Items.Length; i++)
         {
             bool v = LabSubmit.GetL3(i);

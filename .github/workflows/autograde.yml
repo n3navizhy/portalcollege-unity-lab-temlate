@@ -23,14 +23,14 @@ jobs:
         run: |
           mkdir -p Tests/LabTests/checks
           BASE=$(python3 -c "import json;print(json.load(open('.lab/config.json')).get('checksBase',''))")
-          for f in LabChecks.cs LabChecks4.cs; do
+          for f in LabChecks.cs LabChecks4.cs LabChecks5.cs; do
             if ! curl -fsSL "$BASE$f" -o "Tests/LabTests/checks/$f"; then
               echo "::warning::Не удалось скачать $f, беру копию из репозитория"
               cp "Assets/Lab/Editor/$f" "Tests/LabTests/checks/$f"
             fi
           done
 
-      - name: Проверка уровней 1, 2 и 4
+      - name: Проверка уровней 1, 2, 4 и 5
         run: dotnet run --project Tests/LabTests -c Release
 
       - name: Результат

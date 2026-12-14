@@ -44,7 +44,7 @@
   .celebrate{display:none;background:var(--ok);border-radius:8px;padding:12px;text-align:center;font-weight:600;margin-top:12px}
   @media print{.bar,.copy,.reset{display:none}.code pre{background:#f2f3f7;color:#000}}
   .lvl{display:inline-block;padding:2px 10px;border-radius:12px;font-size:13px;font-weight:600;color:#fff;margin-right:6px}
-  .l1{background:#3BA55C}.l2{background:#E8A33D}.l3{background:#C8463B}.l4{background:#5B5FD6}
+  .l1{background:#3BA55C}.l2{background:#E8A33D}.l3{background:#C8463B}.l4{background:#5B5FD6}.l5{background:#1F8FA6}
 </style>
 </head>
 <body>
@@ -281,6 +281,58 @@ foreach (var pair in recipes["Меч"])
 <p>Вопрос для размышления: почему в <code>HeavyEnemy.Awake</code> обязательно нужно вызвать <code>base.Awake()</code>? Что сломается, если его убрать?</p>
 <div class="done"><b>Сдать по уровню 4:</b> «Сдать на GitHub» (4.1–4.2 проверятся автоматически) + видео 20 секунд с разными врагами + ответ на вопрос про <code>base.Awake()</code>.</div>
 
+<h2 id="l5"><span class="lvl l5">5</span> Боулинг: списки, словари и силы</h2>
+<div class="note">Нет папки <code>Assets/Lab/Level5</code>? Нажмите в окне «Лаборатория» <b>«Получить новые задания»</b> (если работаете через GitHub) или возьмите обновлённый проект у преподавателя.</div>
+<p>Собираем игру в боулинг: счёт хранится в <code>List</code>, рекорды группы — в <code>Dictionary</code>, а шар и кегли подчиняются физике. Работайте по порядку: 5.1 → 5.2 → 5.3. Задание 5.4 — для тех, кто закончил раньше.</p>
+<h3>Правила счёта</h3>
+<table>
+<tr><th>Что</th><th>Когда</th><th>Очки фрейма</th></tr>
+<tr><td>Обычный фрейм</td><td>За два броска сбито меньше 10</td><td>Сумма двух бросков</td></tr>
+<tr><td>Спэр</td><td>Все 10 кеглей за два броска</td><td>10 + один следующий бросок</td></tr>
+<tr><td>Страйк</td><td>Все 10 кеглей первым броском</td><td>10 + два следующих броска</td></tr>
+<tr><td>10-й фрейм</td><td>Страйк или спэр в последнем фрейме</td><td>Дают дополнительные броски, всего до трёх</td></tr>
+</table>
+
+<h3>5.1 Счёт игры — <code>Level5/BowlingGame.cs</code></h3>
+<p>Метод <code>RollAt(index)</code> готов: он возвращает бросок или 0, если такого броска ещё нет. Пользуйтесь им вместо <code>rolls[i]</code>.</p>
+<ul class="steps">
+  <li><input type="checkbox" id="t51"><label class="t" for="t51"><b>Roll</b> и <b>RollCount</b> — добавить бросок (от 0 до 10, иначе <code>false</code>) и посчитать броски.</label></li>
+  <li><input type="checkbox" id="t52"><label class="t" for="t52"><b>IsStrike</b> и <b>IsSpare</b> — страйк: бросок есть и он 10; спэр: не страйк, а два броска вместе дают 10.</label></li>
+  <li><input type="checkbox" id="t53"><label class="t" for="t53"><b>Score</b> — цикл по 10 фреймам с номером броска <code>i</code>: после страйка <code>i += 1</code>, иначе <code>i += 2</code>. Проверьте на бумаге: 5, 5, 3 → 16; 10, 3, 4 → 24; 12 страйков → 300.</label></li>
+  <li><input type="checkbox" id="t54"><label class="t" for="t54"><b>IsGameOver</b> — сыграны все 10 фреймов, с учётом дополнительных бросков в 10-м.</label></li>
+  <li><input type="checkbox" id="t55"><label class="t" for="t55"><b>БОНУС FrameTotals</b> — накопленный счёт после каждого фрейма, как на табло: 10, 3, 4 → [17, 24].</label></li>
+</ul>
+
+<h3>5.2 Таблица рекордов — <code>Level5/Leaderboard.cs</code></h3>
+<p>Словарь <code>Dictionary&lt;string, List&lt;int&gt;&gt; results</code>: ключ — имя игрока, значение — очки за все его игры. Перед чтением по ключу проверяйте его: <code>ContainsKey</code> или <code>TryGetValue</code>.</p>
+<ul class="steps">
+  <li><input type="checkbox" id="t56"><label class="t" for="t56"><b>AddResult</b> и <b>GamesPlayed</b> — новому игроку сначала создать пустой список.</label></li>
+  <li><input type="checkbox" id="t57"><label class="t" for="t57"><b>BestScore</b> и <b>AverageScore</b> — нет игрока → 0. Среднее считайте как <code>double</code>: 120 и 95 → 107.5.</label></li>
+  <li><input type="checkbox" id="t58"><label class="t" for="t58"><b>Champion</b> и <b>Top(n)</b> — по лучшему результату, при равенстве по алфавиту.</label></li>
+  <li><input type="checkbox" id="t59"><label class="t" for="t59"><b>БОНУС PlayersAbove</b> — у кого среднее выше заданного, по алфавиту.</label></li>
+  <li><input type="checkbox" id="t510"><label class="t" for="t510">«Проверить уровень 5» — все основные пункты зелёные.</label></li>
+</ul>
+
+<h3>5.3 Дорожка в Unity — <code>Level5/Unity</code></h3>
+<p>Нажмите <b>«Уровень 5: создать дорожку»</b>, затем Play. Управление: A/D — прицел, держите пробел — сила, отпустите — бросок. <code>BowlingController</code> готов: он ждёт, пока шар остановится, считает кегли через ваш <code>PinSetter</code>, передаёт их в <code>BowlingGame</code> и показывает табло.</p>
+<ul class="steps">
+  <li><input type="checkbox" id="t511"><label class="t" for="t511"><b>PinSetter.CollectPins</b> и <b>RememberPositions</b> — кегли в <code>List</code>, их места и повороты в двух <code>Dictionary</code>.</label></li>
+  <li><input type="checkbox" id="t512"><label class="t" for="t512"><b>IsDown</b> и <b>CountDown</b> — кегля сбита, если выключена, наклонилась больше <code>fallAngle</code> или упала ниже <code>fallHeight</code>.</label></li>
+  <li><input type="checkbox" id="t513"><label class="t" for="t513"><b>ClearDownPins</b> и <b>ResetPins</b> — убрать сбитые; поставить все на места, обнулив скорость (<code>pin.SetVelocity(Vector3.zero)</code>) и вращение.</label></li>
+  <li><input type="checkbox" id="t514"><label class="t" for="t514"><b>BallLauncher.Aim</b> (сдвиг с <code>Mathf.Clamp</code>) и <b>Launch</b> (выключить <code>isKinematic</code>, затем <code>AddForce(Vector3.forward * power, ForceMode.Impulse)</code>).</label></li>
+  <li><input type="checkbox" id="t515"><label class="t" for="t515">Эксперименты в <code>Level5/answers.txt</code>: масса шара 2 вместо 6; <code>Force</code> вместо <code>Impulse</code>; <code>fallAngle</code> 5° и 80°.</label></li>
+</ul>
+
+<h3>5.4 Повышенная сложность: кручёный бросок — <code>Level5/Unity/HookBall.cs</code></h3>
+<p>Шар с вращением заворачивает по дуге, как мяч при кручёном ударе в футболе. Это эффект Магнуса.</p>
+<ul class="steps">
+  <li><input type="checkbox" id="t516"><label class="t" for="t516"><b>Шаг 1</b> — Q и E меняют <code>spin</code> в пределах ±<code>maxSpin</code>; в <code>Start</code>: <code>rb.maxAngularVelocity = 50f</code>.</label></li>
+  <li><input type="checkbox" id="t517"><label class="t" for="t517"><b>Шаг 2 ApplySpin</b> — <code>rb.AddTorque(Vector3.up * spin, ForceMode.VelocityChange)</code>.</label></li>
+  <li><input type="checkbox" id="t518"><label class="t" for="t518"><b>Шаг 3 FixedUpdate</b> — пока шар не доехал до кеглей: <code>rb.AddForce(magnus * Vector3.Cross(new Vector3(0, rb.angularVelocity.y, 0), rb.GetVelocity()))</code>.</label></li>
+  <li><input type="checkbox" id="t519"><label class="t" for="t519"><b>БОНУС ★</b> — масляная дорожка: сила Магнуса только после <code>oilEndZ</code>. <b>★★</b> — <code>PredictPath</code> и линия прицела через <code>LineRenderer</code>.</label></li>
+</ul>
+<div class="done"><b>Сдать по уровню 5:</b> «Сдать на GitHub» (5.1–5.2 проверятся автоматически) + видео до 30 секунд: два броска, сбитые кегли убираются, новый фрейм начинается с 10 кеглями + <code>answers.txt</code>. Для 5.4 — ещё видео кручёного броска.</div>
+
 <h2 id="send">Сдача работы (5 мин)</h2>
 <h3>1. Отправьте результат из Unity</h3>
 <ul class="steps">
@@ -330,6 +382,12 @@ foreach (var pair in recipes["Меч"])
   <li><input type="checkbox" id="f52"><label class="t" for="f52">Прыгун, тяжеловес и летун ведут себя по-разному</label></li>
   <li><input type="checkbox" id="f53"><label class="t" for="f53">Ответ про base.Awake() записан</label></li>
 </ul>
+<h3><span class="lvl l5">5</span> Уровень 5</h3>
+<ul class="steps">
+  <li><input type="checkbox" id="f5a"><label class="t" for="f5a">Все основные проверки уровня 5 зелёные (5.1–5.2)</label></li>
+  <li><input type="checkbox" id="f5b"><label class="t" for="f5b">Партия из 10 фреймов доиграна, счёт на табло совпадает с подсчётом на бумаге</label></li>
+  <li><input type="checkbox" id="f5c"><label class="t" for="f5c">Ответы в answers.txt записаны</label></li>
+</ul>
 <h3>Сдача</h3>
 <ul class="steps">
   <li><input type="checkbox" id="f41"><label class="t" for="f41">В консоли Unity нет красных ошибок</label></li>
@@ -357,6 +415,8 @@ foreach (var pair in recipes["Меч"])
 <tr><td>«Программа упала: InvalidOperationException… Collection was modified»</td><td>Удаляете из списка внутри <code>foreach</code>. Используйте <code>for</code> с конца</td></tr>
 <tr><td>«Программа упала: KeyNotFoundException»</td><td>Обращаетесь к ключу словаря, которого нет. Используйте <code>TryGetValue</code> или <code>ContainsKey</code></td></tr>
 <tr><td>Шар не двигается</td><td>Щёлкните мышью в окне Game, чтобы оно получило фокус клавиатуры</td></tr>
+<tr><td>Уровень 5: шар не катится после броска</td><td>В <code>Launch</code> сначала <code>rb.isKinematic = false</code>, потом <code>AddForce</code> с <code>ForceMode.Impulse</code></td></tr>
+<tr><td>Уровень 5: табло пишет «Напишите PinSetter…»</td><td>Контроллер ждёт ваш <code>PinSetter</code>: допишите названные методы (задание 5.3)</td></tr>
 <tr><td>Спутник улетает или падает на планету</td><td>Проверьте формулы: скорость <code>Mathf.Sqrt(G / r)</code>, сила <code>G / (r * r)</code>, режим <code>Acceleration</code>, <code>useGravity = false</code></td></tr>
 <tr><td>Дрон улетает в небо</td><td>Знак ошибки: <code>error = target − y</code>, а не наоборот</td></tr>
 <tr><td>Ошибка «The type or namespace name 'Hero' could not be found» в Item.cs</td><td>Задания уровня 4 пришли не полностью. Нажмите «Получить новые задания» ещё раз или позовите преподавателя</td></tr>
