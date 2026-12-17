@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using UnityEngine;
 
 // ЗАДАНИЕ 5.4 (повышенной сложности). Кручёный бросок. Висит на шаре рядом с BallLauncher.
-// Шаг 1: Q и E меняют spin, в Start поставьте rb.maxAngularVelocity = 50f.
+// Шаг 1: Q и E меняют spin, в Start поставьте rb.maxAngularVelocity = 100f.
 // Шаг 2: ApplySpin закручивает шар сразу после толчка.
 // Шаг 3: в FixedUpdate сила Магнуса уводит вращающийся шар вбок.
 [RequireComponent(typeof(Rigidbody))]

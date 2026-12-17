@@ -326,7 +326,7 @@ foreach (var pair in recipes["Меч"])
 <h3>5.4 Повышенная сложность: кручёный бросок — <code>Level5/Unity/HookBall.cs</code></h3>
 <p>Шар с вращением заворачивает по дуге, как мяч при кручёном ударе в футболе. Это эффект Магнуса.</p>
 <ul class="steps">
-  <li><input type="checkbox" id="t516"><label class="t" for="t516"><b>Шаг 1</b> — Q и E меняют <code>spin</code> в пределах ±<code>maxSpin</code>; в <code>Start</code>: <code>rb.maxAngularVelocity = 50f</code>.</label></li>
+  <li><input type="checkbox" id="t516"><label class="t" for="t516"><b>Шаг 1</b> — Q и E меняют <code>spin</code> в пределах ±<code>maxSpin</code>; в <code>Start</code>: <code>rb.maxAngularVelocity = 100f</code>.</label></li>
   <li><input type="checkbox" id="t517"><label class="t" for="t517"><b>Шаг 2 ApplySpin</b> — <code>rb.AddTorque(Vector3.up * spin, ForceMode.VelocityChange)</code>.</label></li>
   <li><input type="checkbox" id="t518"><label class="t" for="t518"><b>Шаг 3 FixedUpdate</b> — пока шар не доехал до кеглей: <code>rb.AddForce(magnus * Vector3.Cross(new Vector3(0, rb.angularVelocity.y, 0), rb.GetVelocity()))</code>.</label></li>
   <li><input type="checkbox" id="t519"><label class="t" for="t519"><b>БОНУС ★</b> — масляная дорожка: сила Магнуса только после <code>oilEndZ</code>. <b>★★</b> — <code>PredictPath</code> и линия прицела через <code>LineRenderer</code>.</label></li>
