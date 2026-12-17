@@ -71,6 +71,7 @@ public class PinSetter : MonoBehaviour
 
     // Включить все кегли, обнулить скорость (pin.SetVelocity(Vector3.zero))
     // и вращение (pin.angularVelocity = Vector3.zero), вернуть на места из словарей
+    // через pin.position и pin.rotation: у кеглей включён Interpolate, transform Unity не заметит
     public void ResetPins()
     {
         // ваш код здесь

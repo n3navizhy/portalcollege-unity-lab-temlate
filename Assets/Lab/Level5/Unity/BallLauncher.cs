@@ -60,6 +60,8 @@ public class BallLauncher : MonoBehaviour
     }
 
     // Сдвинуть шар по x на dx, но не дальше края: Mathf.Clamp(x, -laneHalfWidth, laneHalfWidth)
+    // Двигайте через rb.position: у шара включён Interpolate, и Unity не замечает
+    // изменений transform.position (так же сделано в ResetBall ниже)
     public void Aim(float dx)
     {
         // ваш код здесь
